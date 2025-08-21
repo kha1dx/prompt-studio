@@ -41,7 +41,7 @@ export async function POST(request: NextRequest) {
       undefined, // conversationId will be set later in studio page
       undefined, // promptId
       undefined, // sessionId - could be added later
-      request.ip,
+      request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || 'unknown',
       request.headers.get('user-agent') || undefined
     )
 

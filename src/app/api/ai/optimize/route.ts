@@ -38,10 +38,10 @@ export async function POST(request: NextRequest) {
       optimizedPrompt.tokensUsed,
       optimizedPrompt.cost,
       'gpt-4o',
-      undefined, // conversationId
+      undefined, // conversationId will be set later in studio page
       undefined, // promptId
-      undefined, // sessionId
-      request.ip,
+      undefined, // sessionId - could be added later
+      request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || 'unknown',
       request.headers.get('user-agent') || undefined
     )
 
