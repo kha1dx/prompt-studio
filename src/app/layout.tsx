@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/components/auth/auth-provider";
+import { AuthRedirectHandler } from "@/components/auth/auth-redirect-handler";
 import { Toaster } from "@/components/ui/sonner";
 
 const geistSans = Geist({
@@ -30,6 +31,7 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <AuthProvider>
+          <AuthRedirectHandler />
           {children}
           <Toaster />
         </AuthProvider>

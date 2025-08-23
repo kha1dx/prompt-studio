@@ -11,7 +11,7 @@ interface AuthContextType {
   loading: boolean
   signIn: (email: string, password: string) => Promise<any>
   signUp: (email: string, password: string, fullName?: string) => Promise<any>
-  signInWithGoogle: () => Promise<any>
+  signInWithGoogle: (nextUrl?: string) => Promise<any>
   signOut: () => Promise<any>
   resetPassword: (email: string) => Promise<any>
   updateProfile: (updates: Partial<Profile>) => Promise<any>

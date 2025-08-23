@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { User } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabase'
 import { Profile } from '@/lib/types'
+import { storeIntendedDestination, getRedirectUrl } from '@/lib/auth-redirect'
 
 export function useAuth() {
   const [user, setUser] = useState<User | null>(null)
@@ -104,14 +105,34 @@ export function useAuth() {
     return { data, error }
   }
 
-  const signInWithGoogle = async () => {
-    const { data, error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: `${window.location.origin}/dashboard`,
-      }
-    })
-    return { data, error }
+  const signInWithGoogle = async (nextUrl?: string) => {
+    try {
+      // Store intended destination before starting OAuth flow
+      const intendedDestination = storeIntendedDestination(nextUrl)
+      console.log('Storing intended destination:', intendedDestination)
+      
+      // Get the appropriate redirect URL based on environment
+      const baseUrl = getRedirectUrl()
+      const redirectTo = `${baseUrl}/auth/callback`
+      
+      console.log('Starting Google OAuth with redirect to:', redirectTo)
+      
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo,
+          queryParams: {
+            access_type: 'offline',
+            prompt: 'consent',
+          },
+        }
+      })
+      
+      return { data, error }
+    } catch (error) {
+      console.error('Error in signInWithGoogle:', error)
+      return { data: null, error: error as any }
+    }
   }
 
   const signOut = async () => {
@@ -121,7 +142,7 @@ export function useAuth() {
 
   const resetPassword = async (email: string) => {
     const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/auth/reset-password`,
+      redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent('/auth/reset-password')}`,
     })
     return { data, error }
   }

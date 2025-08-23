@@ -54,7 +54,11 @@ export function SignInForm() {
   const handleGoogleSignIn = async () => {
     setGoogleLoading(true)
     try {
-      const { error } = await signInWithGoogle()
+      // Get the intended destination from URL params or use current path
+      const urlParams = new URLSearchParams(window.location.search)
+      const nextUrl = urlParams.get('next')
+      
+      const { error } = await signInWithGoogle(nextUrl || undefined)
       if (error) {
         toast.error(error.message)
       }
